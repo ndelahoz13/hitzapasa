@@ -1,0 +1,31 @@
+<fulfillmentToken fulfillmentType="loan" auth="user" xmlns="http://ns.adobe.com/adept">
+  <distributor>urn:uuid:f1d9c986-1707-469c-9646-1017448e2b05</distributor>
+  <operatorURL>http://acs4.cantook.net/fulfillment</operatorURL>
+  <transaction>9788491099666Prestamo_3481276</transaction>
+  <purchase>2026-11-30T08:03:31+00:00</purchase>
+  <expiration>2026-12-04T08:03:31+00:00</expiration>
+  <resourceItemInfo>
+    <resource>urn:uuid:71893a47-b6bd-43b0-85aa-27b664feb6d2</resource>
+    <resourceItem>1</resourceItem>
+    <metadata>
+      <dc:title xmlns:dc="http://purl.org/dc/elements/1.1/">Memoriaren giltza</dc:title>
+      <dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">Olasagasti, Ramon</dc:creator>
+      <dc:publisher xmlns:dc="http://purl.org/dc/elements/1.1/">Erein</dc:publisher>
+      <dc:identifier xmlns:dc="http://purl.org/dc/elements/1.1/"></dc:identifier>
+      <dc:format xmlns:dc="http://purl.org/dc/elements/1.1/">application/epub+zip</dc:format>
+      <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">es</dc:language>
+    </metadata>
+    <licenseToken>
+      <resource>urn:uuid:71893a47-b6bd-43b0-85aa-27b664feb6d2</resource>
+      <permissions>
+        <display>
+          <until>2026-12-21T07:52:27+00:00</until>
+        </display>
+        <play>
+          <until>2026-12-21T07:52:27+00:00</until>
+        </play>
+      </permissions>
+    </licenseToken>
+  </resourceItemInfo>
+  <hmac>cVy0YjJlRKE6zHcbYt0RbAUfJmQ=</hmac>
+</fulfillmentToken>
