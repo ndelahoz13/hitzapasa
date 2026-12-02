@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasapalabra – Rosko interaktiboa</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#202638;--muted:#687187;--border:#d9deea;--accent:#3157c8;--green:#229b62;--red:#d94b4b}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:850px;margin:auto;background:var(--card);border-radius:20px;padding:24px;box-shadow:0 8px 30px #18264a12}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(24px,4vw,34px);margin:4px 0}
+.eyebrow{font-size:12px;font-weight:bold;letter-spacing:1.5px;color:var(--muted)}
+.pill{background:#edf0f8;border-radius:20px;padding:8px 12px;font-size:13px}
+.board{position:relative;width:min(100%,560px);aspect-ratio:1;margin:20px auto}
+.letter{position:absolute;width:clamp(30px,7.1%,43px);height:clamp(30px,7.1%,43px);border-radius:50%;border:2px solid var(--border);background:#fff;color:var(--text);font-size:clamp(12px,2.6vw,17px);font-weight:800;transform:translate(-50%,-50%);cursor:pointer;transition:.15s}
+.letter.green{background:var(--green);border-color:var(--green);color:white}
+.letter.red{background:var(--red);border-color:var(--red);color:white}
+.letter.active{outline:3px solid var(--accent);outline-offset:3px;z-index:2}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:52%}
+.current-label{font-size:12px;font-weight:bold;letter-spacing:1.5px;color:var(--muted)}
+.bigletter{font-size:clamp(42px,10vw,70px);font-weight:900;line-height:1.15}
+.status{font-size:14px;color:var(--muted);margin-top:5px}
+.hint{font-size:12px;color:var(--muted);margin-top:18px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.score{background:#f1f3f9;border-radius:12px;padding:12px;text-align:center}
+.score strong{display:block;font-size:24px}.score span{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+button.action{border:1px solid var(--border);border-radius:10px;padding:12px 17px;font-size:15px;font-weight:bold;cursor:pointer;background:#fff;color:var(--text)}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.instructions{background:#f1f3f9;border-radius:12px;padding:16px;margin-top:18px;font-size:14px;line-height:1.8}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:middle;margin-right:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:520px){body{padding:10px}main{padding:15px}.pill{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="eyebrow">HITZ-JOLASA</div><h1>Pasapalabra: rosko interaktiboa</h1></div>
+ <div class="pill">27 letra · Espainiako alfabetoa</div>
+</header>
+<div class="board" id="board">
+ <div class="center">
+  <div class="current-label">UNEKO LETRA</div>
+  <div class="bigletter" id="currentLetter">A</div>
+  <div class="status" id="status">Egin gabe</div>
+  <div class="hint">Sakatu ZURIUNEA hurrengora pasatzeko</div>
+ </div>
+</div>
+<div class="scores">
+ <div class="score"><strong id="greenCount" style="color:var(--green)">0</strong><span>Asmatutakoak</span></div>
+ <div class="score"><strong id="redCount" style="color:var(--red)">0</strong><span>Huts egindakoak</span></div>
+ <div class="score"><strong id="pendingCount">27</strong><span>Egin gabe</span></div>
+</div>
+<div class="actions">
+ <button class="action primary" id="next">Hurrengo letra →</button>
+ <button class="action" id="reset">↻ Berrabiarazi roskoa</button>
+</div>
+<section class="instructions">
+ <strong>Nola erabili?</strong><br>
+ <span class="dot" style="background:var(--green)"></span>Klik bat: erantzun zuzena (berdea).<br>
+ <span class="dot" style="background:var(--red)"></span>Bi klik: erantzun okerra (gorria).<br>
+ <span class="dot" style="background:#fff;border:2px solid var(--border)"></span>Hiru klik: hasierako egoerara itzuli (kolorerik gabe).<br>
+ <strong>Hurrengo letra:</strong> sakatu zuriunea edo «Hurrengo letra» botoia.
+</section>
+<footer>Letra bakoitzaren gainean klik eginez, haren kolorea alda dezakezu.</footer>
+</main>
+<script>
+(() => {
+ const letters = [..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"];
+ const states = Array(letters.length).fill(0);
+ let current = 0;
+ const board = document.getElementById("board");
+ const nodes = [];
+ letters.forEach((letter,i) => {
+   const el = document.createElement("button");
+   el.type = "button";
+   el.className = "letter";
+   el.textContent = letter;
+   el.setAttribute("aria-label", " " + letter + " letra");
+   const angle = (2*Math.PI*i/letters.length)-Math.PI/2;
+   el.style.left = (50+44*Math.cos(angle))+"%";
+   el.style.top = (50+44*Math.sin(angle))+"%";
+   el.addEventListener("click", () => { states[i]=(states[i]+1)%3; render(); });
+   board.appendChild(el);
+   nodes.push(el);
+ });
+ function render(){
+   let green=0, red=0;
+   nodes.forEach((el,i)=>{
+     el.classList.toggle("green",states[i]===1);
+     el.classList.toggle("red",states[i]===2);
+     el.classList.toggle("active",i===current);
+     if(states[i]===1)green++;
+     if(states[i]===2)red++;
+   });
+   document.getElementById("currentLetter").textContent=letters[current];
+   document.getElementById("status").textContent=states[current]===1?"✓ Zuzena":states[current]===2?"✕ Okerra":"Egin gabe";
+   document.getElementById("greenCount").textContent=green;
+   document.getElementById("redCount").textContent=red;
+   document.getElementById("pendingCount").textContent=letters.length-green-red;
+ }
+ function next(){current=(current+1)%letters.length;render();}
+ document.getElementById("next").addEventListener("click",next);
+ document.getElementById("reset").addEventListener("click",()=>{states.fill(0);current=0;render();});
+ document.addEventListener("keydown",e=>{
+   if(e.code==="Space"&&!e.repeat&&!e.target.closest("button,input,textarea")){
+     e.preventDefault();next();
+   }
+ });
+ render();
+})();
+</script>
+</body>
+</html>
